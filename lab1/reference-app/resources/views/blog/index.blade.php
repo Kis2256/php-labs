@@ -6,9 +6,9 @@
     <div class="container">
         <div class="toolbar">
             <h1 class="page-title">Наш <span>блог</span></h1>
-            @auth
+            @can('createPost')
                 <a href="{{ route('blog.admin') }}" class="btn btn-light">Адміністрування</a>
-            @endauth
+            @endcan
         </div>
 
         @if (session('success'))
