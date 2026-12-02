@@ -6,7 +6,9 @@
     <div class="container">
         <div class="toolbar">
             <h1 class="page-title">Адміністрування <span>блогу</span></h1>
-            <a href="{{ route('blog.create') }}" class="btn btn-orange">Додати запис</a>
+            @can('create', App\Models\Blog::class)
+                <a href="{{ route('blog.create') }}" class="btn btn-orange">Додати запис</a>
+            @endcan
         </div>
 
         @if (session('success'))
@@ -42,6 +44,7 @@
                     <th>№</th>
                     <th>@include('partials.sort-link', ['route' => 'blog.admin', 'field' => 'title', 'label' => 'Заголовок'])</th>
                     <th>@include('partials.sort-link', ['route' => 'blog.admin', 'field' => 'categoryName', 'label' => 'Категорія'])</th>
+                    <th>Автор</th>
                     <th>Мітки</th>
                     <th>@include('partials.sort-link', ['route' => 'blog.admin', 'field' => 'created', 'label' => 'Дата'])</th>
                     <th>Дії</th>
@@ -53,6 +56,7 @@
                         <td>{{ $blogs->firstItem() + $i }}</td>
                         <td><a href="{{ route('blog.show', $blog) }}">{{ $blog->title }}</a></td>
                         <td>{{ $blog->category?->category_name ?? '—' }}</td>
+                        <td>{{ $blog->author?->name ?? '—' }}</td>
                         <td>
                             @forelse ($blog->filters as $filter)
                                 <span class="tag">{{ $filter->filter_name }}</span>
@@ -63,17 +67,21 @@
                         <td>{{ $blog->dt_created->format('d.m.Y') }}</td>
                         <td>
                             <div class="actions">
-                                <a href="{{ route('blog.edit', $blog) }}" class="btn btn-light btn-sm">Редагувати</a>
-                                <form method="POST" action="{{ route('blog.destroy', $blog) }}">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
-                                </form>
+                                @can('update', $blog)
+                                    <a href="{{ route('blog.edit', $blog) }}" class="btn btn-light btn-sm">Редагувати</a>
+                                @endcan
+                                @can('delete', $blog)
+                                    <form method="POST" action="{{ route('blog.destroy', $blog) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">Видалити</button>
+                                    </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6">Записів не знайдено.</td></tr>
+                    <tr><td colspan="7">Записів не знайдено.</td></tr>
                 @endforelse
             </tbody>
         </table>

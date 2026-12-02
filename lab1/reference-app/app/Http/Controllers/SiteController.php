@@ -7,6 +7,7 @@ use App\Enums\TopicEnum;
 use App\Http\Requests\EntryRequest;
 use App\Http\Requests\PrintOrderRequest;
 use App\Mail\PrintOrderMail;
+use App\Models\PrintOrder;
 use Illuminate\Support\Facades\Mail;
 
 class SiteController extends Controller
@@ -49,9 +50,15 @@ class SiteController extends Controller
         return view('site.print', compact('title', 'services', 'materials', 'topics'));
     }
 
-    public function printOrderStore(PrintOrderRequest $request)
+       public function printOrderStore(PrintOrderRequest $request)
     {
         $data = $request->validated();
+
+        PrintOrder::create([
+            ...$data,
+            'user_id' => $request->user()?->id,
+        ]);
+
         $data['topic'] = TopicEnum::from($data['topic'])->label();
 
         Mail::to(config('mail.from.address'))->send(new PrintOrderMail($data));

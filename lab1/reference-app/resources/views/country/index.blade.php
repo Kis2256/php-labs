@@ -6,9 +6,9 @@
     <div class="container">
         <div class="toolbar">
             <h1 class="page-title">Довідник <span>країн</span></h1>
-            @auth
+            @can('manageCatalog')
                 <a href="{{ route('country.create') }}" class="btn btn-orange">Додати країну</a>
-            @endauth
+            @endcan
         </div>
 
         <table class="data-table">
@@ -18,9 +18,9 @@
                     <th>Код</th>
                     <th>Назва</th>
                     <th>Населення</th>
-                    @auth
+                    @can('manageCatalog')
                         <th>Дії</th>
-                    @endauth
+                    @endcan
                 </tr>
             </thead>
             <tbody>
@@ -30,9 +30,9 @@
                         <td>{{ $country->code }}</td>
                         <td><a href="{{ route('country.show', $country) }}">{{ $country->name }}</a></td>
                         <td>{{ number_format($country->population, 0, ',', ' ') }}</td>
-                        @auth
+                        @can('manageCatalog')
                             <td><a href="{{ route('country.edit', $country) }}">Редагувати</a></td>
-                        @endauth
+                        @endcan
                     </tr>
                 @endforeach
             </tbody>

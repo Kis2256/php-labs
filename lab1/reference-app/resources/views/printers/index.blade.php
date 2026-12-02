@@ -8,9 +8,9 @@
             <h1 class="page-title">Склад <span>принтерів</span></h1>
             <div class="actions">
                 <a href="{{ route('materials.index') }}" class="btn btn-light">Матеріали</a>
-                @auth
+                @can('manageCatalog')
                     <a href="{{ route('printers.create') }}" class="btn btn-orange">Додати принтер</a>
-                @endauth
+                @endcan
             </div>
         </div>
 
@@ -58,9 +58,9 @@
                     <th>@include('partials.sort-link', ['route' => 'printers.index', 'field' => 'quantity', 'label' => 'На складі'])</th>
                     <th>Матеріали</th>
                     <th>@include('partials.sort-link', ['route' => 'printers.index', 'field' => 'materials', 'label' => 'К-сть матеріалів'])</th>
-                    @auth
+                    @can('manageCatalog')
                         <th>Дії</th>
-                    @endauth
+                    @endcan
                 </tr>
             </thead>
             <tbody>
@@ -80,7 +80,7 @@
                             @endforelse
                         </td>
                         <td>{{ $printer->materials_count }}</td>
-                        @auth
+                        @can('manageCatalog')
                             <td>
                                 <div class="actions">
                                     <a href="{{ route('printers.edit', $printer) }}" class="btn btn-light btn-sm">Редагувати</a>
@@ -91,10 +91,10 @@
                                     </form>
                                 </div>
                             </td>
-                        @endauth
+                        @endcan
                     </tr>
                 @empty
-                    <tr><td colspan="{{ auth()->check() ? 9 : 8 }}">Принтерів не знайдено.</td></tr>
+                    <tr><td colspan="{{ auth()->user()?->can('manageCatalog') ? 9 : 8 }}">Принтерів не знайдено.</td></tr>
                 @endforelse
             </tbody>
         </table>

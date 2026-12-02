@@ -16,7 +16,7 @@ class BlogFilter
     public function apply(array $input): Builder
     {
         $query = Blog::query()
-            ->with(['category', 'filters'])
+            ->with(['category', 'filters', 'author'])
             ->leftJoin('category', 'blog.category_id', '=', 'category.category_id')
             ->select('blog.*');
 

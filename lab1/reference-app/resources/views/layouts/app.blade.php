@@ -222,18 +222,27 @@
             <a href="{{ route('printers.index') }}">Склад</a>
             <a href="{{ route('country.index') }}">Країни</a>
             <a href="{{ route('blog.index') }}">Блог</a>
-            <a href="{{ route('stats.pages') }}">Статистика</a>
+                       @can('viewStats')
+                <a href="{{ route('stats.pages') }}">Статистика</a>
+            @endcan
             <a href="{{ route('site.about') }}">Про магазин</a>
             <a href="{{ route('site.contact') }}">Контакти</a>
 
-             @auth
-                <a href="{{ route('blog.admin') }}">Керування блогом</a>
-                <a href="{{ route('users.index') }}">Користувачі</a>
-                <a href="{{ route('dashboard') }}">Кабінет</a>
+            @auth
+                @can('createPost')
+                    <a href="{{ route('blog.admin') }}">Керування блогом</a>
+                @endcan
+                @can('manageOrders')
+                    <a href="{{ route('orders.index') }}">Заявки</a>
+                @endcan
+                @role('admin')
+                    <a href="{{ route('users.index') }}">Користувачі</a>
+                @endrole
+                <a href="{{ route('cabinet') }}">Кабінет</a>
                 <a href="{{ route('profile.edit') }}">Мій профіль</a>
                 <form method="POST" action="{{ route('logout') }}" class="menu-logout">
-                @csrf
-                <button type="submit">Вийти ({{ auth()->user()->name }})</button>
+                    @csrf
+                    <button type="submit">Вийти ({{ auth()->user()->name }})</button>
                 </form>
             @endauth
             @guest

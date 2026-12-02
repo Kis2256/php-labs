@@ -6,9 +6,10 @@ use App\Http\Requests\BlogRequest;
 use App\Models\Blog;
 use App\Models\Category;
 use App\Models\Filter;
+use App\Queries\BlogFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use App\Queries\BlogFilter;
+use Illuminate\Support\Facades\Gate;
 
 class BlogController extends Controller
 {
@@ -43,29 +44,31 @@ class BlogController extends Controller
         return view('blog.index', compact('blogs', 'filters', 'filterId'));
     }
 
-   public function admin(Request $request, BlogFilter $filter)
-{
-    $input = $request->validate([
-        'title' => ['nullable', 'string', 'max:200'],
-        'categoryName' => ['nullable', 'string', 'max:100'],
-        'category_id' => ['nullable', 'integer', 'exists:category,category_id'],
-        'filter_id' => ['nullable', 'integer', 'exists:filter,filter_id'],
-        'sort' => ['nullable', 'string', 'max:30'],
-    ]);
+    public function admin(Request $request, BlogFilter $filter)
+    {
+        $input = $request->validate([
+            'title' => ['nullable', 'string', 'max:200'],
+            'categoryName' => ['nullable', 'string', 'max:100'],
+            'category_id' => ['nullable', 'integer', 'exists:category,category_id'],
+            'filter_id' => ['nullable', 'integer', 'exists:filter,filter_id'],
+            'sort' => ['nullable', 'string', 'max:30'],
+        ]);
 
-    $blogs = $filter->apply($input)
-        ->paginate(5)
-        ->withQueryString();
+        $blogs = $filter->apply($input)
+            ->paginate(5)
+            ->withQueryString();
 
-    return view('blog.admin', [
-        'blogs' => $blogs,
-        'categories' => Category::orderBy('category_name')->pluck('category_name', 'category_id'),
-        'filters' => Filter::orderBy('filter_name')->pluck('filter_name', 'filter_id'),
-    ]);
-}
+        return view('blog.admin', [
+            'blogs' => $blogs,
+            'categories' => Category::orderBy('category_name')->pluck('category_name', 'category_id'),
+            'filters' => Filter::orderBy('filter_name')->pluck('filter_name', 'filter_id'),
+        ]);
+    }
 
     public function create()
     {
+        Gate::authorize('create', Blog::class);
+
         return view('blog.create', [
             'categories' => Category::orderBy('category_name')
                 ->pluck('category_name', 'category_id'),
@@ -77,6 +80,8 @@ class BlogController extends Controller
 
     public function store(BlogRequest $request)
     {
+        Gate::authorize('create', Blog::class);
+
         $data = $request->validated();
 
         $blog = Blog::create([
@@ -100,6 +105,8 @@ class BlogController extends Controller
 
     public function edit(Blog $blog)
     {
+        Gate::authorize('update', $blog);
+
         $blog->load('filters');
 
         return view('blog.edit', [
@@ -116,6 +123,8 @@ class BlogController extends Controller
 
     public function update(BlogRequest $request, Blog $blog)
     {
+        Gate::authorize('update', $blog);
+
         $data = $request->validated();
 
         $blog->update(Arr::except($data, ['filters']));
@@ -129,6 +138,8 @@ class BlogController extends Controller
 
     public function destroy(Blog $blog)
     {
+        Gate::authorize('delete', $blog);
+
         $blog->delete();
 
         return redirect()
@@ -138,6 +149,8 @@ class BlogController extends Controller
 
     public function tags(Blog $blog)
     {
+        Gate::authorize('update', $blog);
+
         $blog->load('filters');
 
         return view('blog.tags', [
@@ -152,6 +165,8 @@ class BlogController extends Controller
 
     public function tagsStore(Request $request, Blog $blog)
     {
+        Gate::authorize('update', $blog);
+
         $data = $request->validate([
             'filters' => ['sometimes', 'array'],
             'filters.*' => [
